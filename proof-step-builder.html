@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proof Step Builder</title><style id="css">
+:root{--c1:#b8470f;--c2:#e08a1e;--bg:#fff4e0}
+*{box-sizing:border-box}body{margin:0;font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:#2b2b2b}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.banner{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;border-radius:18px;padding:14px 20px;box-shadow:0 4px 14px #0003}
+.banner svg{width:68px;height:68px;flex:none;background:#fff;border-radius:14px;padding:4px}
+.banner h1{margin:0;font-size:1.75rem;letter-spacing:.2px}.banner p{margin:3px 0 0;opacity:.95}.cls{font-weight:800;min-height:1.2em}
+button{font:inherit;font-weight:700;background:var(--c1);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;box-shadow:0 2px 4px #0003}
+button:hover{filter:brightness(1.1)}button.alt{background:#5b4636}button:disabled{opacity:.5;cursor:default}
+input[type=text],textarea,select{font:inherit;padding:9px 10px;border:2px solid #cdb89a;border-radius:8px;min-height:44px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.chk{display:flex;gap:6px;align-items:center;background:#fff;border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer;font-weight:700}.chk input{width:20px;height:20px}
+.prog{flex:1;min-width:140px;height:16px;background:#0002;border-radius:8px;overflow:hidden}.prog div{height:100%;width:0;background:linear-gradient(90deg,var(--c2),#43a047);transition:width .3s}
+.wr{background:#fff;border-radius:10px;padding:8px 12px;font-weight:700}
+.info{background:#fff;border-radius:12px;padding:8px 14px;margin:12px 0;box-shadow:0 2px 6px #0002}.info summary{cursor:pointer;font-weight:800;color:var(--c1)}.info li{margin:4px 0}
+.picker{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin:12px 0;box-shadow:0 2px 6px #0002}
+.pkbtn{background:#fff;color:var(--c1);border:2px solid var(--c1);box-shadow:none}
+.pkbtn.on{background:var(--c1);color:#fff}
+.proofhead{display:grid;grid-template-columns:minmax(280px,340px) 1fr;gap:20px;align-items:start;margin:12px 0}
+@media(max-width:800px){.proofhead{grid-template-columns:1fr}}
+.diagram{background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 6px #0002;text-align:center}
+.diagram svg{max-width:100%;height:auto;display:block;margin:auto}
+.givenprove{background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 2px 6px #0002;font-size:1.05rem;line-height:1.5}
+.givenprove b{color:var(--c1)}
+.msg{min-height:1.6em;font-weight:800;margin:6px 0}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:8px 0}
+.card{background:#fff;border:3px solid #ddd;border-radius:12px;padding:12px 14px;cursor:pointer;position:relative;box-shadow:0 3px 8px #0003;font-weight:700;line-height:1.3}
+.card.sel{border-color:var(--c1);box-shadow:0 0 0 4px var(--c2)}
+.card.done{border-color:#43a047;opacity:.45;cursor:default}
+.card.done:after{content:"\2713";position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:#43a047;color:#fff;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center}
+table.proof{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px #0002;margin:8px 0}
+table.proof th,table.proof td{border:1px solid #b9a07a;padding:10px 12px;vertical-align:middle;text-align:left}
+table.proof th{background:var(--c1);color:#fff}
+table.proof td.num{width:44px;text-align:center;font-weight:800}
+table.proof td.stmt{cursor:pointer;min-height:52px;font-weight:700}
+table.proof td.stmt.empty{border:2px dashed #b9a07a;color:#8a7a5f;font-weight:400}
+table.proof td.stmt.placed{background:#fff8ec}
+table.proof tr.locked td{background:#e8f5e9}
+table.proof tr.locked td.stmt{border-color:#43a047}
+table.proof tr.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+table.proof select{width:100%;min-height:44px}
+.fin{background:#fff;border:3px solid #43a047;border-radius:14px;padding:12px 16px;margin:12px 0;text-align:center}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:99;animation:fall linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.byo{background:#fff;border-radius:12px;padding:12px 16px;margin:12px 0;box-shadow:0 2px 6px #0002}
+.byo h3{margin:4px 0 8px;color:var(--c1)}
+.byo .frow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.byo .frow input[type=text]{flex:1;min-width:200px}
+.byo .steprow{display:flex;gap:8px;margin:6px 0;align-items:center}
+.byo .steprow input[type=text]{flex:2;min-width:180px}
+.byo .steprow select{flex:1;min-width:200px}
+#pStudent,#pKey,#pCert{display:none}
+.pcard{border:2px dashed #666;border-radius:8px;padding:10px 12px;margin:6px 0;font-weight:700;page-break-inside:avoid}
+table.blank{border-collapse:collapse;width:100%;margin:10px 0}
+table.blank th,table.blank td{border:1px solid #000;padding:8px 10px;height:34px;vertical-align:middle}
+table.blank th{background:#eee}
+table.k{border-collapse:collapse;width:100%;font-size:10pt}
+table.k td,table.k th{border:1px solid #000;padding:4px 8px;vertical-align:top;text-align:left}
+.bank{columns:2;font-size:9pt;line-height:1.4}
+.cert{border:10px double var(--c1);padding:.6in .4in;text-align:center;margin:.4in auto;max-width:7in}
+.cert h1{font-size:34pt;color:var(--c1);margin:.1in}
+.cert h2{font-size:28pt;border-bottom:2px solid #000;display:inline-block;min-width:4in;margin:.1in}
+.cert p{font-size:14pt}
+@media print{body{background:#fff}.wrap{display:none}body.ps #pStudent{display:block}body.pk #pKey{display:block}body.pc #pCert{display:block}@page{margin:.5in}}
+</style></head><body><div id="app"></div><script>
+
+var REASONS=["Given", "Definition of midpoint", "Definition of angle bisector", "Definition of perpendicular lines", "Definition of congruent segments", "Definition of congruent angles", "Vertical Angles Theorem", "Linear Pair Postulate", "Corresponding Angles Postulate", "Alternate Interior Angles Theorem", "Alternate Exterior Angles Theorem", "Same-Side Interior Angles Theorem", "Reflexive Property of Congruence", "Symmetric Property of Congruence", "Transitive Property of Congruence", "Transitive Property of Equality", "Addition Property of Equality", "Subtraction Property of Equality", "Substitution Property", "SSS Congruence Postulate", "SAS Congruence Postulate", "ASA Congruence Postulate", "AAS Congruence Theorem", "HL Congruence Theorem", "CPCTC", "Isosceles Triangle Theorem", "Converse of the Isosceles Triangle Theorem", "Definition of a parallelogram", "Opposite sides of a parallelogram are congruent", "Construction"];
+var PRESETS=[{"id": "P1", "title": "Vertical Angles", "given": "Lines AB and CD intersect at O.", "prove": "∠1 ≅ ∠3", "hint": "A linear pair adds to 180° — use ∠2 twice.", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' width='300' height='200'><line x1='50.0' y1='30.0' x2='250.0' y2='170.0' stroke='#1a1a2e' stroke-width='2'/><line x1='50.0' y1='170.0' x2='250.0' y2='30.0' stroke='#1a1a2e' stroke-width='2'/><circle cx='150.0' cy='100.0' r='2.5' fill='#1a1a2e'/><text x='150.0' y='67.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle'>1</text><text x='188.0' y='105.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle'>2</text><text x='150.0' y='143.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle'>3</text><text x='112.0' y='105.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle'>4</text><text x='40.0' y='26.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>A</text><text x='260.0' y='178.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>B</text><text x='40.0' y='178.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>C</text><text x='260.0' y='26.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>D</text><text x='166.0' y='106.0' font-family='Arial, sans-serif' font-size='14' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>O</text></svg>", "steps": [{"s": "m∠1 + m∠2 = 180°", "r": "Linear Pair Postulate"}, {"s": "m∠2 + m∠3 = 180°", "r": "Linear Pair Postulate"}, {"s": "m∠1 + m∠2 = m∠2 + m∠3", "r": "Transitive Property of Equality"}, {"s": "m∠1 = m∠3", "r": "Subtraction Property of Equality"}, {"s": "∠1 ≅ ∠3", "r": "Definition of congruent angles"}]}, {"id": "P2", "title": "Alternate Interior Angles", "given": "l ∥ m", "prove": "∠3 ≅ ∠6", "hint": "∠3 and ∠7 are corresponding — and ∠6 matches ∠7 a different way.", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' width='300' height='200'><line x1='40.0' y1='60.0' x2='260.0' y2='60.0' stroke='#1a1a2e' stroke-width='2'/><line x1='40.0' y1='150.0' x2='260.0' y2='150.0' stroke='#1a1a2e' stroke-width='2'/><line x1='90.0' y1='20.0' x2='210.0' y2='180.0' stroke='#1a1a2e' stroke-width='2'/><polyline points='146.0,65.0 155.0,60.0 146.0,55.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><polyline points='146.0,155.0 155.0,150.0 146.0,145.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><text x='96.7' y='53.4' font-family='Arial, sans-serif' font-size='14' fill='#1a1a2e' text-anchor='middle'>1</text><text x='131.6' y='41.7' font-family='Arial, sans-serif' font-size='14' fill='#1a1a2e' text-anchor='middle'>2</text><text x='108.4' y='88.3' font-family='Arial, sans-serif' font-size='14' fill='#1a1a2e' text-anchor='middle'>3</text><text x='143.3' y='76.6' font-family='Arial, sans-serif' font-size='14' fill='#1a1a2e' text-anchor='middle'>4</text><text x='164.2' y='143.4' font-family='Arial, sans-serif' font-size='14' fill='#1a1a2e' text-anchor='middle'>5</text><text x='199.1' y='131.7' font-family='Arial, sans-serif' font-size='14' fill='#1a1a2e' text-anchor='middle'>6</text><text x='175.9' y='178.3' font-family='Arial, sans-serif' font-size='14' fill='#1a1a2e' text-anchor='middle'>7</text><text x='210.8' y='166.6' font-family='Arial, sans-serif' font-size='14' fill='#1a1a2e' text-anchor='middle'>8</text><text x='32.0' y='64.0' font-family='Arial, sans-serif' font-size='16' fill='#1a1a2e' text-anchor='end' font-weight='bold'>l</text><text x='32.0' y='154.0' font-family='Arial, sans-serif' font-size='16' fill='#1a1a2e' text-anchor='end' font-weight='bold'>m</text><text x='82.0' y='16.0' font-family='Arial, sans-serif' font-size='16' fill='#1a1a2e' text-anchor='end' font-weight='bold'>t</text></svg>", "steps": [{"s": "l ∥ m", "r": "Given"}, {"s": "∠3 ≅ ∠7", "r": "Corresponding Angles Postulate"}, {"s": "∠6 ≅ ∠7", "r": "Vertical Angles Theorem"}, {"s": "∠3 ≅ ∠6", "r": "Transitive Property of Congruence"}]}, {"id": "P3", "title": "SSS Congruence", "given": "AB ≅ DE, BC ≅ EF, AC ≅ DF", "prove": "△ABC ≅ △DEF", "hint": "Three pairs of matching sides — that's a postulate.", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' width='300' height='200'><polygon points='70.0,40.0 50.0,150.0 150.0,150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><polygon points='190.0,40.0 170.0,150.0 270.0,150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><line x1='65.9' y1='96.1' x2='54.1' y2='93.9' stroke='#1a1a2e' stroke-width='2'/><line x1='185.9' y1='96.1' x2='174.1' y2='93.9' stroke='#1a1a2e' stroke-width='2'/><line x1='96.5' y1='144.0' x2='96.5' y2='156.0' stroke='#1a1a2e' stroke-width='2'/><line x1='103.5' y1='144.0' x2='103.5' y2='156.0' stroke='#1a1a2e' stroke-width='2'/><line x1='216.5' y1='144.0' x2='216.5' y2='156.0' stroke='#1a1a2e' stroke-width='2'/><line x1='223.5' y1='144.0' x2='223.5' y2='156.0' stroke='#1a1a2e' stroke-width='2'/><line x1='110.7' y1='85.8' x2='101.0' y2='92.9' stroke='#1a1a2e' stroke-width='2'/><line x1='114.9' y1='91.5' x2='105.1' y2='98.5' stroke='#1a1a2e' stroke-width='2'/><line x1='119.0' y1='97.1' x2='109.3' y2='104.2' stroke='#1a1a2e' stroke-width='2'/><line x1='230.7' y1='85.8' x2='221.0' y2='92.9' stroke='#1a1a2e' stroke-width='2'/><line x1='234.9' y1='91.5' x2='225.1' y2='98.5' stroke='#1a1a2e' stroke-width='2'/><line x1='239.0' y1='97.1' x2='229.3' y2='104.2' stroke='#1a1a2e' stroke-width='2'/><text x='70.0' y='30.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>A</text><text x='42.0' y='156.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>B</text><text x='158.0' y='166.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>C</text><text x='190.0' y='30.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>D</text><text x='162.0' y='156.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>E</text><text x='278.0' y='166.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>F</text></svg>", "steps": [{"s": "AB ≅ DE", "r": "Given"}, {"s": "BC ≅ EF", "r": "Given"}, {"s": "AC ≅ DF", "r": "Given"}, {"s": "△ABC ≅ △DEF", "r": "SSS Congruence Postulate"}]}, {"id": "P4", "title": "SAS Congruence", "given": "AB ≅ DE, ∠B ≅ ∠E, BC ≅ EF", "prove": "△ABC ≅ △DEF", "hint": "Two sides and the angle between them.", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' width='300' height='200'><polygon points='70.0,40.0 50.0,150.0 150.0,150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><polygon points='190.0,40.0 170.0,150.0 270.0,150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><line x1='65.9' y1='96.1' x2='54.1' y2='93.9' stroke='#1a1a2e' stroke-width='2'/><line x1='185.9' y1='96.1' x2='174.1' y2='93.9' stroke='#1a1a2e' stroke-width='2'/><line x1='96.5' y1='144.0' x2='96.5' y2='156.0' stroke='#1a1a2e' stroke-width='2'/><line x1='103.5' y1='144.0' x2='103.5' y2='156.0' stroke='#1a1a2e' stroke-width='2'/><line x1='216.5' y1='144.0' x2='216.5' y2='156.0' stroke='#1a1a2e' stroke-width='2'/><line x1='223.5' y1='144.0' x2='223.5' y2='156.0' stroke='#1a1a2e' stroke-width='2'/><path d='M 53.2 132.3 A 18 18 0 0 1 68.0 150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><path d='M 173.2 132.3 A 18 18 0 0 1 188.0 150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><text x='70.0' y='30.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>A</text><text x='42.0' y='156.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>B</text><text x='158.0' y='166.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>C</text><text x='190.0' y='30.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>D</text><text x='162.0' y='156.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>E</text><text x='278.0' y='166.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>F</text></svg>", "steps": [{"s": "AB ≅ DE", "r": "Given"}, {"s": "∠B ≅ ∠E", "r": "Given"}, {"s": "BC ≅ EF", "r": "Given"}, {"s": "△ABC ≅ △DEF", "r": "SAS Congruence Postulate"}]}, {"id": "P5", "title": "ASA Congruence", "given": "∠A ≅ ∠D, AB ≅ DE, ∠B ≅ ∠E", "prove": "△ABC ≅ △DEF", "hint": "Two angles and the side between them.", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' width='300' height='200'><polygon points='70.0,40.0 50.0,150.0 150.0,150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><polygon points='190.0,40.0 170.0,150.0 270.0,150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><line x1='65.9' y1='96.1' x2='54.1' y2='93.9' stroke='#1a1a2e' stroke-width='2'/><line x1='185.9' y1='96.1' x2='174.1' y2='93.9' stroke='#1a1a2e' stroke-width='2'/><path d='M 80.6 54.6 A 18 18 0 0 1 66.8 57.7' fill='none' stroke='#1a1a2e' stroke-width='2'/><path d='M 200.6 54.6 A 18 18 0 0 1 186.8 57.7' fill='none' stroke='#1a1a2e' stroke-width='2'/><path d='M 53.2 132.3 A 18 18 0 0 1 68.0 150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><path d='M 54.3 126.4 A 24 24 0 0 1 74.0 150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><path d='M 173.2 132.3 A 18 18 0 0 1 188.0 150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><path d='M 174.3 126.4 A 24 24 0 0 1 194.0 150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><text x='70.0' y='30.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>A</text><text x='42.0' y='156.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>B</text><text x='158.0' y='166.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>C</text><text x='190.0' y='30.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>D</text><text x='162.0' y='156.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>E</text><text x='278.0' y='166.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>F</text></svg>", "steps": [{"s": "∠A ≅ ∠D", "r": "Given"}, {"s": "AB ≅ DE", "r": "Given"}, {"s": "∠B ≅ ∠E", "r": "Given"}, {"s": "△ABC ≅ △DEF", "r": "ASA Congruence Postulate"}]}, {"id": "P6", "title": "CPCTC", "given": "AB ≅ DE, ∠A ≅ ∠D, AC ≅ DF", "prove": "BC ≅ EF", "hint": "Prove the triangles congruent first — then the matching parts follow.", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' width='300' height='200'><polygon points='70.0,40.0 50.0,150.0 150.0,150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><polygon points='190.0,40.0 170.0,150.0 270.0,150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><line x1='65.9' y1='96.1' x2='54.1' y2='93.9' stroke='#1a1a2e' stroke-width='2'/><line x1='185.9' y1='96.1' x2='174.1' y2='93.9' stroke='#1a1a2e' stroke-width='2'/><line x1='112.8' y1='88.6' x2='103.1' y2='95.7' stroke='#1a1a2e' stroke-width='2'/><line x1='116.9' y1='94.3' x2='107.2' y2='101.4' stroke='#1a1a2e' stroke-width='2'/><line x1='232.8' y1='88.6' x2='223.1' y2='95.7' stroke='#1a1a2e' stroke-width='2'/><line x1='236.9' y1='94.3' x2='227.2' y2='101.4' stroke='#1a1a2e' stroke-width='2'/><path d='M 80.6 54.6 A 18 18 0 0 1 66.8 57.7' fill='none' stroke='#1a1a2e' stroke-width='2'/><path d='M 200.6 54.6 A 18 18 0 0 1 186.8 57.7' fill='none' stroke='#1a1a2e' stroke-width='2'/><text x='70.0' y='30.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>A</text><text x='42.0' y='156.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>B</text><text x='158.0' y='166.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>C</text><text x='190.0' y='30.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>D</text><text x='162.0' y='156.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>E</text><text x='278.0' y='166.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>F</text></svg>", "steps": [{"s": "AB ≅ DE", "r": "Given"}, {"s": "∠A ≅ ∠D", "r": "Given"}, {"s": "AC ≅ DF", "r": "Given"}, {"s": "△ABC ≅ △DEF", "r": "SAS Congruence Postulate"}, {"s": "BC ≅ EF", "r": "CPCTC"}]}, {"id": "P7", "title": "Isosceles Triangle Theorem", "given": "AB ≅ AC", "prove": "∠B ≅ ∠C", "hint": "Draw the bisector of the vertex angle — then the two smaller triangles match.", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' width='300' height='200'><polygon points='150.0,30.0 70.0,160.0 230.0,160.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><line x1='150.0' y1='30.0' x2='150.0' y2='160.0' stroke='#1a1a2e' stroke-width='2'/><line x1='115.1' y1='98.1' x2='104.9' y2='91.9' stroke='#1a1a2e' stroke-width='2'/><line x1='195.1' y1='91.9' x2='184.9' y2='98.1' stroke='#1a1a2e' stroke-width='2'/><path d='M 150.0 50.0 A 20 20 0 0 1 139.5 47.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><path d='M 160.5 47.0 A 20 20 0 0 1 150.0 50.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><text x='150.0' y='20.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>A</text><text x='62.0' y='166.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>B</text><text x='238.0' y='166.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>C</text><text x='150.0' y='178.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='middle' font-weight='bold'>D</text></svg>", "steps": [{"s": "AB ≅ AC", "r": "Given"}, {"s": "Construct the bisector of ∠A, meeting BC at D", "r": "Construction"}, {"s": "∠BAD ≅ ∠CAD", "r": "Definition of angle bisector"}, {"s": "AD ≅ AD", "r": "Reflexive Property of Congruence"}, {"s": "△ABD ≅ △ACD", "r": "SAS Congruence Postulate"}, {"s": "∠B ≅ ∠C", "r": "CPCTC"}]}, {"id": "P8", "title": "Parallelogram Opposite Sides", "given": "ABCD is a parallelogram", "prove": "AB ≅ CD", "hint": "The diagonal is a transversal — twice.", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' width='300' height='200'><polygon points='80.0,50.0 220.0,50.0 260.0,150.0 120.0,150.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><line x1='80.0' y1='50.0' x2='260.0' y2='150.0' stroke='#1a1a2e' stroke-width='2'/><polyline points='146.0,55.0 155.0,50.0 146.0,45.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><polyline points='186.0,155.0 195.0,150.0 186.0,145.0' fill='none' stroke='#1a1a2e' stroke-width='2'/><polyline points='92.2,94.0 100.2,100.5 101.5,90.3' fill='none' stroke='#1a1a2e' stroke-width='2'/><polyline points='95.5,102.3 103.5,108.8 104.8,98.6' fill='none' stroke='#1a1a2e' stroke-width='2'/><polyline points='232.2,94.0 240.2,100.5 241.5,90.3' fill='none' stroke='#1a1a2e' stroke-width='2'/><polyline points='235.5,102.3 243.5,108.8 244.8,98.6' fill='none' stroke='#1a1a2e' stroke-width='2'/><text x='72.0' y='42.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>A</text><text x='228.0' y='42.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>B</text><text x='268.0' y='158.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='start' font-weight='bold'>C</text><text x='112.0' y='168.0' font-family='Arial, sans-serif' font-size='15' fill='#1a1a2e' text-anchor='end' font-weight='bold'>D</text></svg>", "steps": [{"s": "ABCD is a parallelogram", "r": "Given"}, {"s": "AB ∥ CD and AD ∥ BC", "r": "Definition of a parallelogram"}, {"s": "∠BAC ≅ ∠DCA", "r": "Alternate Interior Angles Theorem"}, {"s": "∠BCA ≅ ∠DAC", "r": "Alternate Interior Angles Theorem"}, {"s": "AC ≅ AC", "r": "Reflexive Property of Congruence"}, {"s": "△ABC ≅ △CDA", "r": "ASA Congruence Postulate"}, {"s": "AB ≅ CD", "r": "CPCTC"}]}];
+function App(cfg){
+var PROOFS=cfg.PROOFS,REASONS=cfg.REASONS,T=!!cfg.teacher;
+var cur=(cfg.start||0),order=[],sel=null,placed={},locked={},wrong=0,hintsOn=false,title=cfg.title||'';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function proof(){return PROOFS[cur]}
+function nSteps(){return proof().steps.length}
+function nLocked(){var n=0;for(var k in locked)if(locked[k])n++;return n}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function reasonOptions(selVal){
+  var h='<option value="">Choose a reason\u2026</option>';
+  REASONS.forEach(function(r){h+='<option value="'+esc(r)+'"'+(r===selVal?' selected':'')+'>'+esc(r)+'</option>'});
+  return h;
+}
+function shell(){
+var teach=T?'<details class="info" open><summary>What is included &amp; how to use this file</summary><ul><li><b>What it is:</b> students build a two-column proof by putting scrambled steps in order and picking each step\u2019s reason from a bank. Eight preset proofs are included, and you can write your own with Build Your Own below.</li><li><b>Print version:</b> choose a proof, then click \u201cPrint student pages\u201d for the diagram, a blank two-column table, cut-out step cards, and the reason bank. Students glue the steps onto the table.</li><li><b>Answer key:</b> \u201cPrint answer key\u201d lists the proof\u2019s steps in order with their reasons.</li><li><b>Digital version:</b> type a class name or title, then click \u201cLaunch digital version for students.\u201d A student file with all the proofs downloads. Upload it to Google Classroom or Schoology.</li><li><b>How students play:</b> click a step card, then click the empty row where it belongs. Then choose the reason for that row. A wrong row or a wrong reason shakes and adds one to the wrong-tries counter. Hints can be turned on.</li></ul></details><div class="bar"><label>Class / title: <input type="text" id="ttl" placeholder="e.g., Mrs. Smith - Period 3" size="26"></label><button id="bPS">Print student pages</button><button class="alt" id="bPK">Print answer key</button><button class="alt" id="bLaunch">Launch digital version for students</button></div>':'';
+var byo=T?'<div class="byo" id="byo"><h3>Build Your Own Proof</h3><p>Write your own proof and play it right away. It stays in this file for this session only \u2014 launch a student file afterwards to share it.</p><div class="frow"><input type="text" id="byoTitle" placeholder="Proof title, e.g. Vertical Angles Challenge"><input type="text" id="byoGiven" placeholder="Given: e.g. AB \u2245 CD"><input type="text" id="byoProve" placeholder="Prove: e.g. \u2220A \u2245 \u2220B"></div><div id="byoSteps"></div><div class="bar"><button class="alt" id="bAddStep">Add step</button><button id="bCreate">Create &amp; Play</button></div><p id="byoMsg" class="msg"></p></div>':'';
+$('app').innerHTML='<div id="screen" class="wrap"><div class="banner"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="10" fill="#8ecae6"/><rect x="12" y="12" width="40" height="40" rx="4" fill="#fff" stroke="#222" stroke-width="2"/><line x1="32" y1="12" x2="32" y2="52" stroke="#222" stroke-width="2"/><line x1="12" y1="25" x2="52" y2="25" stroke="#222" stroke-width="2"/><line x1="12" y1="38" x2="52" y2="38" stroke="#222" stroke-width="2"/><text x="22" y="48" font-size="13" font-weight="800" font-family="Arial" text-anchor="middle" fill="#222">\u2234</text><text x="42" y="48" font-size="13" font-weight="800" font-family="Arial" text-anchor="middle" fill="#222">\u2234</text></svg><div><h1>Proof Step Builder</h1><p>Geometry &middot; Two-column proofs &middot; Order the steps, pick the reasons</p><div class="cls" id="cls"></div></div></div>'+teach+'<div class="picker" id="picker"></div>'+byo+'<div class="proofhead"><div class="diagram" id="diagram"></div><div class="givenprove" id="gp"></div></div><div class="bar"><button class="alt" id="bReset">Start over</button><label class="chk"><input type="checkbox" id="cHint"> Show hints</label><div class="prog"><div id="pbar"></div></div><span id="pct">0 / 0</span><span class="wr" id="wr">Wrong tries: 0</span></div><div class="msg" id="msg"></div><h3>Step cards \u2014 click one, then click its row</h3><div class="tray" id="tray"></div><h3>Two-column proof</h3><table class="proof" id="ptable"></table><div class="fin" id="fin" style="display:none"><h2>&#127881; Proof complete!</h2><p id="finTxt"></p><label>Your name: <input type="text" id="nm" size="22"></label> <button id="bCert">Print certificate</button></div></div><div id="pStudent"></div><div id="pKey"></div><div id="pCert"></div>';
+}
+function msg(t){$('msg').textContent=t}
+function setTitle(){$('cls').textContent=title}
+function buildPicker(){
+  var p=$('picker');p.innerHTML='<b>Proof:</b>';
+  PROOFS.forEach(function(pr,i){
+    var b=document.createElement('button');
+    b.className='pkbtn'+(i===cur?' on':'');
+    b.textContent=(i+1)+'. '+pr.title;
+    b.setAttribute('data-idx',i);
+    b.onclick=function(){selectProof(i)};
+    p.appendChild(b);
+  });
+}
+function renderProof(){
+  var pr=proof();
+  $('diagram').innerHTML=pr.svg||'<p><i>No diagram for this proof \u2014 sketch it on the board or have students draw it.</i></p>';
+  $('gp').innerHTML='<p><b>Given:</b> '+esc(pr.given)+'</p><p><b>Prove:</b> '+esc(pr.prove)+'</p>'+(hintsOn?'<p><b>Hint:</b> '+esc(pr.hint)+'</p>':'');
+}
+function buildTray(){
+  var t=$('tray');t.innerHTML='';
+  order.forEach(function(si){
+    var e=document.createElement('div');
+    e.className='card'+(placed[si]!==undefined?' done':'')+(sel===si?' sel':'');
+    e.id='card'+si;e.setAttribute('data-step',si);
+    e.textContent=proof().steps[si].s;
+    e.onclick=function(){pickCard(si)};
+    t.appendChild(e);
+  });
+}
+function buildTable(){
+  var pr=proof(),tb=$('ptable');
+  var h='<tr><th>#</th><th>Statement</th><th>Reason</th></tr>';
+  for(var r=0;r<pr.steps.length;r++){
+    var stCls='stmt empty',stTxt='Click a step card, then click here';
+    if(placed[r]!==undefined){stCls='stmt placed';stTxt=esc(pr.steps[placed[r]].s)}
+    if(locked[r]){stCls='stmt';stTxt=esc(pr.steps[r].s)}
+    var rsn='';
+    if(locked[r]){rsn=esc(pr.steps[r].r)}
+    else if(placed[r]!==undefined){rsn='<select id="rsel'+r+'" aria-label="Reason for step '+(r+1)+'">'+reasonOptions('')+'</select>'}
+    else{rsn='<span style="color:#8a7a5f">\u2014</span>'}
+    h+='<tr id="row'+r+'" class="'+(locked[r]?'locked':'')+'"><td class="num">'+(r+1)+'</td><td class="'+stCls+'" data-row="'+r+'">'+stTxt+'</td><td>'+rsn+'</td></tr>';
+  }
+  tb.innerHTML=h;
+  tb.querySelectorAll('td.stmt').forEach(function(td){
+    td.onclick=function(){placeSlot(parseInt(td.getAttribute('data-row'),10))};
+  });
+  tb.querySelectorAll('select').forEach(function(s2){
+    s2.onchange=function(){
+      var r=parseInt(s2.id.replace('rsel',''),10);
+      chooseReason(r,s2.value);
+    };
+  });
+}
+function pickCard(si){
+  if(placed[si]!==undefined)return;
+  sel=si;
+  document.querySelectorAll('.card').forEach(function(x){x.classList.remove('sel')});
+  var c=$('card'+si);if(c)c.classList.add('sel');
+  msg('Step selected. Click the row where it belongs in the proof.'+(hintsOn?' Hint: '+proof().hint:''));
+}
+function placeSlot(r){
+  var pr=proof();
+  if(locked[r])return;
+  if(placed[r]!==undefined){
+    // unplace: return the card to the tray
+    var si=placed[r];delete placed[r];sel=null;buildTray();buildTable();
+    msg('Step returned to the tray. Pick a card and place it again.');
+    return;
+  }
+  if(sel===null){msg('Pick a step card first.');return}
+  if(sel!==r){
+    wrong++;$('wr').textContent='Wrong tries: '+wrong;
+    var tr=$('row'+r);tr.classList.add('shake');
+    setTimeout(function(){tr.classList.remove('shake')},350);
+    msg('Not that row. Read the proof again and try another row.');
+    return;
+  }
+  placed[r]=sel;
+  var done_si=sel;sel=null;
+  buildTray();buildTable();
+  msg('Step '+(r+1)+' placed. Now choose its reason from the dropdown.');
+}
+function chooseReason(r,val){
+  var pr=proof();
+  if(locked[r]||placed[r]===undefined)return;
+  if(val===pr.steps[r].r){
+    locked[r]=true;buildTable();
+    var n=nLocked();
+    $('pbar').style.width=n/nSteps()*100+'%';
+    $('pct').textContent=n+' / '+nSteps();
+    if(n===nSteps()){
+      msg('Proof complete! You built all '+nSteps()+' steps.');
+      $('finTxt').textContent='You completed the '+pr.title+' proof \u2014 all '+nSteps()+' steps \u2014 with '+wrong+' wrong '+(wrong==1?'try':'tries')+'. Type your name to print a certificate.';
+      $('fin').style.display='block';confetti();
+    }else{
+      msg('Correct! Pick the next step card.');
+    }
+  }else if(val!==''){
+    wrong++;$('wr').textContent='Wrong tries: '+wrong;
+    var tr=$('row'+r);tr.classList.add('shake');
+    setTimeout(function(){tr.classList.remove('shake')},350);
+    buildTable();
+    msg('That reason doesn\u2019t fit this step. Try another reason.');
+  }
+}
+function confetti(){
+  var cols=['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa'];
+  for(var k=0;k<90;k++){
+    var c=document.createElement('div');c.className='conf';
+    c.style.left=Math.random()*100+'vw';c.style.background=cols[k%6];
+    c.style.animationDuration=(2+Math.random()*2.5)+'s';
+    c.style.animationDelay=(Math.random()*.6)+'s';
+    document.body.appendChild(c);
+    setTimeout((function(cc){return function(){cc.remove()}})(c),5500);
+  }
+}
+function selectProof(i){
+  cur=i;order=shuffle(proof().steps.map(function(_,k){return k}));
+  sel=null;placed={};locked={};wrong=0;
+  $('wr').textContent='Wrong tries: 0';
+  $('pbar').style.width='0';
+  $('pct').textContent='0 / '+nSteps();
+  $('fin').style.display='none';
+  buildPicker();renderProof();buildTray();buildTable();
+  if(T)buildPrint();
+  msg('Proof '+proof().title+' loaded. Click a step card to begin.');
+}
+function resetProof(){selectProof(cur)}
+function doPrint(m){document.body.className=m;window.print();setTimeout(function(){document.body.className=''},500)}
+function certPrint(){
+  var nm=$('nm').value.trim();
+  $('pCert').innerHTML='<div class="cert"><h1>Certificate of Completion</h1><p>This certifies that</p><h2>'+(nm?esc(nm):'&nbsp;')+'</h2><p>completed the</p><h3>Proof Step Builder: '+esc(proof().title)+'</h3><p>by building the full two-column proof with '+wrong+' wrong '+(wrong==1?'try':'tries')+'.</p><p>'+esc(title)+'</p><p>'+new Date().toLocaleDateString()+'</p></div>';
+  doPrint('pc');
+}
+function buildPrint(){
+  var pr=proof(),n=nSteps();
+  var h='<h2>Proof Step Builder: '+esc(pr.title)+' '+esc(title)+'</h2><p>Name: ____________________ Date: __________</p>';
+  if(pr.svg)h+='<div style="max-width:320px;margin:8px auto">'+pr.svg+'</div>';
+  h+='<p><b>Given:</b> '+esc(pr.given)+'</p><p><b>Prove:</b> '+esc(pr.prove)+'</p>';
+  h+='<p>Cut out the step cards below. Glue each step in the correct row of the table, then write the reason for each step.</p>';
+  h+='<table class="blank"><tr><th style="width:36px">#</th><th>Statement</th><th>Reason</th></tr>';
+  for(var r=0;r<n;r++)h+='<tr><td>'+(r+1)+'</td><td></td><td></td></tr>';
+  h+='</table>';
+  h+='<h3>Cut out the steps</h3>';
+  order.forEach(function(si){
+    h+='<div class="pcard">'+esc(pr.steps[si].s)+'</div>';
+  });
+  h+='<h3>Reason bank</h3><div class="bank"><ol>';
+  REASONS.forEach(function(rs){h+='<li>'+esc(rs)+'</li>'});
+  h+='</ol></div>';
+  $('pStudent').innerHTML=h;
+  var k='<h2>Proof Step Builder: '+esc(pr.title)+' \u2014 Answer Key '+esc(title)+'</h2><p><b>Given:</b> '+esc(pr.given)+'</p><p><b>Prove:</b> '+esc(pr.prove)+'</p><table class="k"><tr><th>#</th><th>Statement</th><th>Reason</th></tr>';
+  for(var i=0;i<n;i++)k+='<tr><td>'+(i+1)+'</td><td>'+esc(pr.steps[i].s)+'</td><td>'+esc(pr.steps[i].r)+'</td></tr>';
+  k+='</table>';
+  $('pKey').innerHTML=k;
+}
+function launch(){
+  var c2={PROOFS:PROOFS,REASONS:REASONS,teacher:false,title:title,start:cur};
+  var packed=btoa(unescape(encodeURIComponent(JSON.stringify(c2))));
+  var css=document.getElementById('css').textContent;
+  var rt='var cfg=JSON.parse(decodeURIComponent(escape(atob("'+packed+'"))));'+App.toString()+';App(cfg);';
+  var html='<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proof Step Builder (Student)</title><style id="css">'+css+'</style></head><body><div id="app"></div><script>'+rt+'<'+'/script></body></html>';
+  var blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Proof_Step_Builder_Student.html';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  msg('Student file downloaded. Upload it to Google Classroom or Schoology.');
+}
+// ---- Build Your Own (teacher only) ----
+var byoCount=0;
+function byoStepRow(){
+  var d=document.createElement('div');d.className='steprow';
+  d.innerHTML='<input type="text" class="byoStmt" placeholder="Step statement, e.g. AB \u2245 DE"><select class="byoReason">'+reasonOptions('')+'</select><button class="alt byoDel" type="button">Remove</button>';
+  d.querySelector('.byoDel').onclick=function(){d.remove()};
+  return d;
+}
+function initByo(){
+  var box=$('byoSteps');
+  box.innerHTML='';
+  for(var i=0;i<3;i++)box.appendChild(byoStepRow());
+  $('bAddStep').onclick=function(){
+    var rows=box.querySelectorAll('.steprow');
+    if(rows.length>=8){$('byoMsg').textContent='A proof can have at most 8 steps.';return}
+    box.appendChild(byoStepRow());
+  };
+  $('bCreate').onclick=function(){
+    var t=$('byoTitle').value.trim(),g=$('byoGiven').value.trim(),pv=$('byoProve').value.trim();
+    var rows=box.querySelectorAll('.steprow'),steps=[];
+    rows.forEach(function(rw){
+      var s=rw.querySelector('.byoStmt').value.trim();
+      var r=rw.querySelector('.byoReason').value;
+      if(s&&r)steps.push({s:s,r:r});
+    });
+    var bm=$('byoMsg');
+    if(!t){bm.textContent='Give your proof a title first.';return}
+    if(!g||!pv){bm.textContent='Fill in both the Given and the Prove.';return}
+    if(steps.length<2){bm.textContent='Add at least 2 steps, each with a statement and a reason.';return}
+    if(steps.length>8){bm.textContent='A proof can have at most 8 steps.';return}
+    var np={id:'C'+(PROOFS.length+1),title:t,given:g,prove:pv,hint:'Teacher-created proof \u2014 no hint.',svg:'',steps:steps,custom:true};
+    PROOFS.push(np);
+    byoCount++;
+    $('byoTitle').value='';$('byoGiven').value='';$('byoProve').value='';
+    box.innerHTML='';
+    for(var i=0;i<3;i++)box.appendChild(byoStepRow());
+    bm.textContent='Proof \u201c'+t+'\u201d created with '+steps.length+' steps. Play it now!';
+    selectProof(PROOFS.length-1);
+  };
+}
+shell();setTitle();
+order=shuffle(proof().steps.map(function(_,k){return k}));
+$('pct').textContent='0 / '+nSteps();
+buildPicker();renderProof();buildTray();buildTable();
+if(T)buildPrint();
+$('bReset').onclick=resetProof;
+$('cHint').onchange=function(){hintsOn=this.checked;renderProof();if(sel!==null)pickCard(sel)};
+$('bCert').onclick=certPrint;
+if(T){
+  $('ttl').oninput=function(){title=this.value;setTitle()};
+  $('bPS').onclick=function(){doPrint('ps')};
+  $('bPK').onclick=function(){doPrint('pk')};
+  $('bLaunch').onclick=launch;
+  initByo();
+}
+window.PROOF_APP={get cur(){return cur},get order(){return order.slice()},get placed(){return Object.assign({},placed)},get locked(){return Object.assign({},locked)},get wrong(){return wrong},get sel(){return sel},PROOFS:PROOFS,REASONS:REASONS,selectProof:selectProof,pickCard:pickCard,placeSlot:placeSlot,chooseReason:chooseReason};
+}
+var cfg={PROOFS:PRESETS,REASONS:REASONS,teacher:true,title:'',start:0};
+App(cfg);
+
+</script></body></html>
