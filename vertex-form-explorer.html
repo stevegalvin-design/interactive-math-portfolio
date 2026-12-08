@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vertex Form Explorer</title>
+<style>
+  :root{
+    --navy:#16233f; --navy2:#1f335c; --teal:#2bb3a3; --teal-dark:#178577;
+    --gold:#f5b81f; --ink:#1c2733; --muted:#5b6b7c; --paper:#f7f9fc;
+    --card:#ffffff; --line:#dbe4ef; --good:#177245; --good-bg:#e7f6ee;
+    --warn:#9a5b00; --warn-bg:#fff3d6; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper); color:var(--ink); line-height:1.45;
+  }
+  header{
+    background:linear-gradient(135deg,var(--navy),var(--navy2));
+    color:#fff; padding:22px 20px 18px; border-bottom:4px solid var(--gold);
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+  header .wrap{padding:0}
+  .kicker{color:var(--teal);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;margin:0 0 4px}
+  h1{margin:0;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1}
+  .sub{margin:8px 0 0;color:#c9d6ee;max-width:44rem}
+  main{padding:20px 0 34px}
+  .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:18px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(22,35,63,.07)}
+  .graph-card{padding:14px}
+  .equation-bar{
+    display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;
+    padding:4px 6px 10px;
+  }
+  #equation{font-size:clamp(1.35rem,3.4vw,2rem);font-weight:750;color:var(--navy);letter-spacing:.01em}
+  #vertexReadout{font-weight:650;color:var(--teal-dark);white-space:nowrap}
+  canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fbfdff}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 6px 2px;color:var(--muted);font-size:.92rem}
+  .swatch{display:inline-block;width:22px;height:0;border-top:4px solid var(--navy);vertical-align:middle;margin-right:6px;border-radius:2px}
+  .swatch.parent{border-top:3px dashed #9db2cc}
+  .swatch.axis{border-top:3px dashed var(--teal)}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--gold);border:2px solid var(--navy);vertical-align:-1px;margin-right:6px}
+  .side{display:grid;gap:18px}
+  .panel{padding:18px}
+  .panel h2{margin:0 0 4px;font-size:1.15rem;color:var(--navy)}
+  .panel p{margin:0 0 12px;color:var(--muted)}
+  .control{margin:16px 0}
+  .control-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+  label{font-weight:700;color:var(--navy)}
+  label .meaning{font-weight:500;color:var(--muted);font-size:.92rem}
+  output{
+    min-width:3.2rem;text-align:center;font-weight:800;color:var(--navy);
+    background:#eef4ff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;
+    font-variant-numeric:tabular-nums;
+  }
+  input[type="range"]{width:100%;accent-color:var(--teal-dark);height:32px;cursor:pointer}
+  input[type="range"]:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-top:-2px}
+  .facts{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;
+  }
+  .fact{background:#f2f7fb;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .fact .name{display:block;color:var(--muted);font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .fact .value{font-weight:750;color:var(--navy)}
+  button{
+    font:inherit;font-weight:700;border-radius:999px;border:1px solid transparent;
+    padding:9px 16px;cursor:pointer;background:var(--navy);color:#fff;
+  }
+  button:hover{background:var(--navy2)}
+  button.secondary{background:#fff;color:var(--navy);border-color:var(--line)}
+  button.secondary:hover{border-color:var(--teal-dark);color:var(--teal-dark)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .challenge-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .dots{display:flex;gap:6px}
+  .dots span{width:10px;height:10px;border-radius:50%;background:#cbd8e8}
+  .dots span.current{background:var(--gold);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gold)}
+  .dots span.done{background:var(--teal)}
+  #challengeTitle{margin:10px 0 6px;font-size:1.08rem;color:var(--navy)}
+  #challengeText{color:var(--ink);margin:0 0 12px}
+  .choices{display:grid;gap:8px;margin:0 0 12px}
+  .choices button{background:#fff;color:var(--navy);border-color:var(--line);text-align:left;border-radius:12px}
+  .choices button[aria-pressed="true"]{border-color:var(--teal-dark);background:#e9f8f5}
+  #feedback{display:none;border-radius:12px;padding:11px 13px;margin:12px 0 0;font-weight:600}
+  #feedback.good{display:block;background:var(--good-bg);color:var(--good)}
+  #feedback.hint{display:block;background:var(--warn-bg);color:var(--warn)}
+  .challenge-nav{justify-content:space-between;margin-top:14px}
+  footer{color:var(--muted);font-size:.92rem;padding:0 0 26px}
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr}
+    header{padding:18px 16px 15px}
+    main{padding-top:14px}
+    .graph-card{padding:10px}
+    .panel{padding:16px}
+  }
+  @media (max-width:430px){
+    .facts{grid-template-columns:1fr}
+    #vertexReadout{white-space:normal}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker">Algebra 2 · Discovery Lab</p>
+    <h1>Vertex Form Explorer</h1>
+    <p class="sub">Move the sliders first. Watch what each number does to the parabola — then name the pattern.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <section class="card graph-card" aria-label="Parabola graph">
+      <div class="equation-bar">
+        <div id="equation" aria-live="polite">y = x²</div>
+        <div id="vertexReadout">Vertex (0, 0)</div>
+      </div>
+      <canvas id="graph" width="760" height="620" role="img"
+        aria-label="Coordinate graph showing the parabola, its vertex, its axis of symmetry, and the parent function y equals x squared for comparison."></canvas>
+      <div class="legend" aria-hidden="true">
+        <span><span class="swatch"></span>Your parabola</span>
+        <span><span class="swatch parent"></span>Parent y = x²</span>
+        <span><span class="swatch axis"></span>Axis of symmetry</span>
+        <span><span class="dot"></span>Vertex</span>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card panel" aria-labelledby="controlsHeading">
+        <h2 id="controlsHeading">Move a, h, and k</h2>
+        <p>One slider at a time. Say what you expect before you move it.</p>
+
+        <div class="control">
+          <div class="control-head">
+            <label for="aSlider">a <span class="meaning">— direction &amp; width</span></label>
+            <output id="aOut" for="aSlider">1</output>
+          </div>
+          <input id="aSlider" type="range" min="0" max="11" step="1" value="6"
+                 aria-describedby="aTicks">
+          <div class="ticks" id="aTicks"><span>−3</span><span>0 is skipped</span><span>3</span></div>
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <label for="hSlider">h <span class="meaning">— left / right</span></label>
+            <output id="hOut" for="hSlider">0</output>
+          </div>
+          <input id="hSlider" type="range" min="-6" max="6" step="1" value="0">
+          <div class="ticks"><span>−6</span><span>0</span><span>6</span></div>
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <label for="kSlider">k <span class="meaning">— up / down</span></label>
+            <output id="kOut" for="kSlider">0</output>
+          </div>
+          <input id="kSlider" type="range" min="-6" max="6" step="1" value="0">
+          <div class="ticks"><span>−6</span><span>0</span><span>6</span></div>
+        </div>
+
+        <div class="facts">
+          <div class="fact"><span class="name">Vertex</span><span class="value" id="factVertex">(0, 0)</span></div>
+          <div class="fact"><span class="name">Axis of symmetry</span><span class="value" id="factAxis">x = 0</span></div>
+          <div class="fact"><span class="name">Opens</span><span class="value" id="factOpens">Upward</span></div>
+          <div class="fact"><span class="name">Compared with parent</span><span class="value" id="factWidth">Same width</span></div>
+        </div>
+
+        <div class="row" style="margin-top:16px">
+          <button id="resetBtn" class="secondary" type="button">Reset graph</button>
+        </div>
+      </section>
+
+      <section class="card panel" aria-labelledby="observeHeading">
+        <div class="challenge-top">
+          <h2 id="observeHeading">Observe</h2>
+          <div class="dots" id="dots" aria-label="Challenge progress"></div>
+        </div>
+        <h3 id="challengeTitle"></h3>
+        <p id="challengeText"></p>
+        <div class="choices" id="choices"></div>
+        <div class="row">
+          <button id="checkBtn" type="button">Check</button>
+        </div>
+        <p id="feedback" role="status" aria-live="polite"></p>
+        <div class="row challenge-nav">
+          <button id="prevBtn" class="secondary" type="button">← Back</button>
+          <button id="nextBtn" class="secondary" type="button">Next →</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  Vertex form: <strong>y = a(x − h)² + k</strong>. The vertex is <strong>(h, k)</strong> — discover why before you memorize it.
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var A_VALUES = [-3,-2.5,-2,-1.5,-1,-0.5,0.5,1,1.5,2,2.5,3];
+  var state = { a: 1, h: 0, k: 0 };
+  var X_MIN = -10, X_MAX = 10, Y_MIN = -10, Y_MAX = 10;
+
+  var canvas = document.getElementById("graph");
+  var ctx = canvas.getContext("2d");
+  var aSlider = document.getElementById("aSlider");
+  var hSlider = document.getElementById("hSlider");
+  var kSlider = document.getElementById("kSlider");
+
+  function fmtNum(n){
+    if (Object.is(n, -0)) n = 0;
+    return String(n).replace("-", "−");
+  }
+
+  function formatEquation(a, h, k){
+    var coeff;
+    if (a === 1) coeff = "";
+    else if (a === -1) coeff = "−";
+    else coeff = fmtNum(a);
+
+    var inside;
+    if (h === 0) inside = "x";
+    else if (h > 0) inside = "(x − " + fmtNum(h) + ")";
+    else inside = "(x + " + fmtNum(Math.abs(h)) + ")";
+
+    var eq = "y = " + coeff + inside + "²";
+    if (k > 0) eq += " + " + fmtNum(k);
+    else if (k < 0) eq += " − " + fmtNum(Math.abs(k));
+    return eq;
+  }
+
+  function widthLanguage(a){
+    var m = Math.abs(a);
+    if (m > 1) return "Narrower — vertical stretch";
+    if (m < 1) return "Wider — vertical compression";
+    return "Same width";
+  }
+
+  function syncFromSliders(){
+    state.a = A_VALUES[Number(aSlider.value)];
+    state.h = Number(hSlider.value);
+    state.k = Number(kSlider.value);
+  }
+
+  function syncSliders(){
+    aSlider.value = String(A_VALUES.indexOf(state.a));
+    hSlider.value = String(state.h);
+    kSlider.value = String(state.k);
+  }
+
+  function draw(){
+    var dpr = window.devicePixelRatio || 1;
+    var cssW = canvas.clientWidth || 760;
+    var cssH = Math.round(cssW * 620 / 760);
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)){
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.height = cssH + "px";
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var W = cssW, H = cssH;
+    var padL = 34, padR = 14, padT = 14, padB = 30;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+
+    function px(x){ return padL + (x - X_MIN) / (X_MAX - X_MIN) * plotW; }
+    function py(y){ return padT + (Y_MAX - y) / (Y_MAX - Y_MIN) * plotH; }
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#fbfdff";
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    var x, y;
+    ctx.lineWidth = 1;
+    for (x = X_MIN; x <= X_MAX; x++){
+      ctx.strokeStyle = (x === 0) ? "#8fa5c0" : "#e3ebf5";
+      ctx.beginPath(); ctx.moveTo(px(x), padT); ctx.lineTo(px(x), padT + plotH); ctx.stroke();
+    }
+    for (y = Y_MIN; y <= Y_MAX; y++){
+      ctx.strokeStyle = (y === 0) ? "#8fa5c0" : "#e3ebf5";
+      ctx.beginPath(); ctx.moveTo(padL, py(y)); ctx.lineTo(padL + plotW, py(y)); ctx.stroke();
+    }
+
+    // Tick labels
+    ctx.fillStyle = "#5b6b7c";
+    ctx.font = "12px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (x = X_MIN; x <= X_MAX; x += 2){
+      if (x !== 0) ctx.fillText(fmtNum(x), px(x), padT + plotH + 6);
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (y = Y_MIN; y <= Y_MAX; y += 2){
+      if (y !== 0) ctx.fillText(fmtNum(y), padL - 6, py(y));
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "top";
+    ctx.fillText("0", px(0) - 5, py(0) + 5);
+
+    // Clip to plot area for curves
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, padT, plotW, plotH); ctx.clip();
+
+    // Axis of symmetry x = h
+    ctx.strokeStyle = "#2bb3a3";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath(); ctx.moveTo(px(state.h), padT); ctx.lineTo(px(state.h), padT + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Parent y = x^2
+    ctx.strokeStyle = "#9db2cc";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    var started = false, i, xv, yv;
+    for (i = 0; i <= 400; i++){
+      xv = X_MIN + (X_MAX - X_MIN) * i / 400;
+      yv = xv * xv;
+      if (!started){ ctx.moveTo(px(xv), py(yv)); started = true; }
+      else ctx.lineTo(px(xv), py(yv));
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Student parabola y = a(x-h)^2 + k
+    ctx.strokeStyle = "#16233f";
+    ctx.lineWidth = 4;
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.beginPath();
+    started = false;
+    for (i = 0; i <= 600; i++){
+      xv = X_MIN + (X_MAX - X_MIN) * i / 600;
+      yv = state.a * Math.pow(xv - state.h, 2) + state.k;
+      if (!started){ ctx.moveTo(px(xv), py(yv)); started = true; }
+      else ctx.lineTo(px(xv), py(yv));
+    }
+    ctx.stroke();
+
+    // Vertex marker
+    ctx.beginPath();
+    ctx.arc(px(state.h), py(state.k), 8, 0, Math.PI * 2);
+    ctx.fillStyle = "#f5b81f";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#16233f";
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Vertex coordinate label (kept inside the plot)
+    var label = "(" + fmtNum(state.h) + ", " + fmtNum(state.k) + ")";
+    ctx.font = "700 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    var tw = ctx.measureText(label).width;
+    var lx = Math.min(Math.max(px(state.h) + 13, padL + 4), padL + plotW - tw - 4);
+    var ly = Math.min(Math.max(py(state.k) - 24, padT + 4), padT + plotH - 20);
+    ctx.fillStyle = "rgba(255,255,255,.88)";
+    ctx.fillRect(lx - 4, ly - 2, tw + 8, 20);
+    ctx.fillStyle = "#16233f";
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText(label, lx, ly);
+  }
+
+  function render(){
+    document.getElementById("aOut").textContent = fmtNum(state.a);
+    document.getElementById("hOut").textContent = fmtNum(state.h);
+    document.getElementById("kOut").textContent = fmtNum(state.k);
+    document.getElementById("equation").textContent = formatEquation(state.a, state.h, state.k);
+    var vertex = "(" + fmtNum(state.h) + ", " + fmtNum(state.k) + ")";
+    document.getElementById("vertexReadout").textContent = "Vertex " + vertex;
+    document.getElementById("factVertex").textContent = vertex;
+    document.getElementById("factAxis").textContent = "x = " + fmtNum(state.h);
+    document.getElementById("factOpens").textContent = state.a > 0 ? "Upward" : "Downward";
+    document.getElementById("factWidth").textContent = widthLanguage(state.a);
+    canvas.setAttribute("aria-label",
+      "Graph of " + formatEquation(state.a, state.h, state.k) +
+      ". Vertex at " + vertex + ". Axis of symmetry x equals " + fmtNum(state.h) +
+      ". Opens " + (state.a > 0 ? "upward" : "downward") + ".");
+    draw();
+  }
+
+  function onSlider(){
+    syncFromSliders();
+    render();
+  }
+  aSlider.addEventListener("input", onSlider);
+  hSlider.addEventListener("input", onSlider);
+  kSlider.addEventListener("input", onSlider);
+  window.addEventListener("resize", draw);
+
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    state = { a: 1, h: 0, k: 0 };
+    syncSliders();
+    render();
+  });
+
+  // ---- Observe challenges ----
+  var prediction = null;
+  var challenges = [
+    {
+      title: "1 · Predict before you peek",
+      text: "Before touching the h slider: if h increases, which way will the vertex move? Make your prediction, check it, then try the slider and see if the graph agrees with you.",
+      choices: ["To the left", "To the right", "Straight up"],
+      check: function(){
+        if (prediction === null) return { ok:false, msg:"Pick a prediction first — committing to a guess is where the learning happens." };
+        if (prediction === 1) return { ok:true, msg:"That's the prediction to test. Now increase h and watch the vertex: it moves right, even though the equation shows (x − h). The squared part is zero when x = h — that's why." };
+        return { ok:false, msg:"Not quite. Ask yourself: for what x-value is (x − h)² equal to zero? That x is where the vertex sits. Predict again." };
+      }
+    },
+    {
+      title: "2 · Land the vertex",
+      text: "Use the sliders to put the vertex exactly on (−3, 2). The width and direction are up to you.",
+      check: function(){
+        if (state.h === -3 && state.k === 2)
+          return { ok:true, msg:"Vertex landed. Notice which slider controlled the −3 and which controlled the 2 — and what sign showed up inside the parentheses." };
+        if (state.h === -3 || state.k === 2)
+          return { ok:false, msg:"One coordinate matches. Check the vertex readout against the target (−3, 2) and adjust the other slider." };
+        return { ok:false, msg:"Not there yet. The vertex readout shows (h, k) — compare it with (−3, 2) one coordinate at a time." };
+      }
+    },
+    {
+      title: "3 · Flip it, don't move it",
+      text: "Make the parabola open downward with its vertex at (2, −1).",
+      check: function(){
+        if (state.a < 0 && state.h === 2 && state.k === -1)
+          return { ok:true, msg:"Flipped in place. The sign of a controls direction; h and k never moved. Two separate jobs, two separate controls." };
+        if (state.h === 2 && state.k === -1)
+          return { ok:false, msg:"Vertex is right, but it still opens upward. Which slider controls direction?" };
+        if (state.a < 0)
+          return { ok:false, msg:"It opens downward — now land the vertex on (2, −1) without touching a again." };
+        return { ok:false, msg:"Two jobs: direction and vertex position. Decide which slider does each job, then set them one at a time." };
+      }
+    },
+    {
+      title: "4 · Match the target",
+      text: "Build this parabola exactly:  y = −2(x + 1)² + 3.  Read the vertex and direction out of the equation before you touch a slider.",
+      check: function(){
+        if (state.a === -2 && state.h === -1 && state.k === 3)
+          return { ok:true, msg:"Exact match. You read a = −2, h = −1, k = 3 straight out of vertex form — that's the whole point of the form." };
+        var right = [];
+        if (state.a === -2) right.push("a");
+        if (state.h === -1) right.push("h");
+        if (state.k === 3) right.push("k");
+        if (right.length)
+          return { ok:false, msg:"You have " + right.join(" and ") + " right. Compare your equation at the top with the target, term by term." };
+        return { ok:false, msg:"Compare term by term: the number out front, the number inside with x (watch its sign), and the number at the end." };
+      }
+    }
+  ];
+
+  var current = 0;
+  var solved = challenges.map(function(){ return false; });
+
+  var dotsEl = document.getElementById("dots");
+  var titleEl = document.getElementById("challengeTitle");
+  var textEl = document.getElementById("challengeText");
+  var choicesEl = document.getElementById("choices");
+  var feedbackEl = document.getElementById("feedback");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
+
+  function renderChallenge(){
+    var c = challenges[current];
+    titleEl.textContent = c.title;
+    textEl.textContent = c.text;
+    feedbackEl.className = "";
+    feedbackEl.textContent = "";
+    choicesEl.innerHTML = "";
+    prediction = null;
+    if (c.choices){
+      c.choices.forEach(function(choice, idx){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = choice;
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", function(){
+          prediction = idx;
+          Array.prototype.forEach.call(choicesEl.children, function(el){
+            el.setAttribute("aria-pressed", "false");
+          });
+          b.setAttribute("aria-pressed", "true");
+        });
+        choicesEl.appendChild(b);
+      });
+    }
+    dotsEl.innerHTML = "";
+    challenges.forEach(function(_, idx){
+      var s = document.createElement("span");
+      if (idx === current) s.className = "current";
+      else if (solved[idx]) s.className = "done";
+      dotsEl.appendChild(s);
+    });
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === challenges.length - 1;
+    nextBtn.textContent = current === challenges.length - 1 ? "Done" : "Next →";
+  }
+
+  document.getElementById("checkBtn").addEventListener("click", function(){
+    var result = challenges[current].check();
+    feedbackEl.className = result.ok ? "good" : "hint";
+    feedbackEl.textContent = result.msg;
+    if (result.ok){
+      solved[current] = true;
+      renderChallengeDotsOnly();
+    }
+  });
+
+  function renderChallengeDotsOnly(){
+    Array.prototype.forEach.call(dotsEl.children, function(el, idx){
+      el.className = idx === current ? "current" : (solved[idx] ? "done" : "");
+    });
+  }
+
+  prevBtn.addEventListener("click", function(){
+    if (current > 0){ current--; renderChallenge(); }
+  });
+  nextBtn.addEventListener("click", function(){
+    if (current < challenges.length - 1){ current++; renderChallenge(); }
+  });
+
+  syncSliders();
+  render();
+  renderChallenge();
+
+  // Exposed for automated verification.
+  window.__vertexExplorer = {
+    formatEquation: formatEquation,
+    widthLanguage: widthLanguage,
+    getState: function(){ return { a: state.a, h: state.h, k: state.k }; },
+    setState: function(a, h, k){
+      state = { a: a, h: h, k: k };
+      syncSliders();
+      render();
+    },
+    aValues: A_VALUES.slice()
+  };
+})();
+</script>
+</body>
+</html>
